@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch the Falling Ball Game</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #282c34;
+    color: white;
+    text-align: center;
+  }
+  #gameCanvas {
+    background-color: #1e1e1e;
+    display: block;
+    margin: 20px auto;
+    border: 2px solid white;
+  }
+  #score {
+    font-size: 24px;
+    margin: 10px;
+  }
+  button {
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Catch the Falling Ball Game</h1>
+<div>
+  <button onclick="startGame('easy')">Easy</button>
+  <button onclick="startGame('medium')">Medium</button>
+  <button onclick="startGame('hard')">Hard</button>
+</div>
+<div id="score">Score: 0</div>
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let score = 0;
+let gameOver = false;
+let ballSpeed = 4;
+
+// Player properties
+const player = {
+  width: 80,
+  height: 20,
+  x: canvas.width / 2 - 40,
+  y: canvas.height - 30,
+  speed: 7,
+  dx: 0
+};
+
+// Ball properties
+const ball = {
+  x: Math.random() * (canvas.width - 20),
+  y: 0,
+  radius: 15,
+  dy: ballSpeed
+};
+
+// Draw player
+function drawPlayer() {
+  ctx.fillStyle = '#00ff00';
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+}
+
+// Draw ball
+function drawBall() {
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff0000';
+  ctx.fill();
+  ctx.closePath();
+}
+
+// Move player
+function movePlayer() {
+  player.x += player.dx;
+  if (player.x < 0) player.x = 0;
+  if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+}
+
+// Move ball
+function moveBall() {
+  ball.y += ball.dy;
+
+  // Check collision with player
+  if (
+    ball.y + ball.radius >= player.y &&
+    ball.x >= player.x &&
+    ball.x <= player.x + player.width
+  ) {
+    score++;
+    document.getElementById('score').textContent = 'Score: ' + score;
+    resetBall();
+  }
+
+  // Game over if ball goes off screen
+  if (ball.y > canvas.height) {
+    gameOver = true;
+    alert('Game Over! Your score: ' + score);
+  }
+}
+
+// Reset ball
+function resetBall() {
+  ball.x = Math.random() * (canvas.width - ball.radius * 2);
+  ball.y = 0;
+  ball.dy = ballSpeed; // Keep speed consistent
+}
+
+// Update game
+function update() {
+  if (gameOver) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawPlayer();
+  drawBall();
+  movePlayer();
+  moveBall();
+
+  requestAnimationFrame(update);
+}
+
+// Key handlers
+function keyDown(e) {
+  if (e.key === 'ArrowRight') player.dx = player.speed;
+  if (e.key === 'ArrowLeft') player.dx = -player.speed;
+}
+
+function keyUp(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') player.dx = 0;
+}
+
+document.addEventListener('keydown', keyDown);
+document.addEventListener('keyup', keyUp);
+
+// Start game with difficulty
+function startGame(level) {
+  gameOver = false;
+  score = 0;
+  document.getElementById('score').textContent = 'Score: ' + score;
+
+  if (level === 'easy') ballSpeed = 3;
+  else if (level === 'medium') ballSpeed = 5;
+  else if (level === 'hard') ballSpeed = 7;
+
+  resetBall();
+  update();
+}
+</script>
+</body>
+</html>
